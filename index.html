@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Exam-Study-Planner - Professional exam study planner with subject tracking, progress bars, behind-schedule warnings, dark mode, CSV export, and full accessibility">
+    <title>Exam-Study-Planner | Top 1% Developer Project</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+    <!-- Skip to content -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-5 14v-3.41l4 3.22L19.41 15H13zM19 4H5a2 2 0 00-2 2v1a2 2 0 002 2v10a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2z"/></svg>
+                <span>Exam-Study-Planner</span>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Dark Mode">
+                    <svg class="icon theme-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.42 2.26-2.25 0-4.31-1.47-5.23-3.57 1.68-.37 2.97-1.87 2.97-3.61 0-1.01-.25-1.99-.72-2.92-.02-.22-.06-.43-.06-.67 0-1.61 1.31-2.92 2.92-2.92 1.61 0 2.92 1.31 2.92 2.92A2.92 2.92 0 0 1 12 19.54c-1.61 0-2.92-1.31-2.92-2.92 0-.24.04-.47.06-.7.47-.95 1.25-1.83 2.26-2.26.44-.06.9-.1 1.36-.1z"/></svg>
+                </button>
+                <button id="export-btn" class="icon-btn" aria-label="Export study plan to CSV" title="Export CSV">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2c-4.3 0-8 2.8-8 6.3 0 1.1.2 2.2.6 3.2l-3.1 3.1 1.4 1.4L12 11l4.1 4.1 1.4-1.4-3.1-3.1c.4 1 .6 2.1.6 3.2 0 3.5-3.7 6.3-8 6.3S4 15.8 4 12.3c0-2.8 2.2-5.1 5-6.1V2z"/><path fill="none" d="M0 0h24v24H0z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="main-content">
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-value" id="totalSubjects">0</div>
+                <div class="stat-label">Subjects</div>
+                <div class="stat-desc">exams being tracked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalTasks">0</div>
+                <div class="stat-label">Study Tasks</div>
+                <div class="stat-desc">daily tasks logged</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="overallProgress">0%</div>
+                <div class="stat-label">Overall Progress</div>
+                <div class="stat-desc">tasks completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="behindCount">0</div>
+                <div class="stat-label">Behind Schedule</div>
+                <div class="stat-desc">subjects needing attention</div>
+            </div>
+        </div>
+
+        <!-- Add Subject Section -->
+        <section class="add-section">
+            <div class="add-card">
+                <h2>📚 Add Exam Subject</h2>
+                <p class="field-help">Enter your exam subject, exam date, and total tasks. The planner will calculate days left and track your progress.</p>
+                <div class="input-group">
+                    <div class="field-wrapper">
+                        <label for="subjectInput" class="field-label">Subject Name <span class="required">*</span></label>
+                        <input type="text" id="subjectInput" placeholder="e.g. Mathematics, Physics" maxlength="100" required aria-required="true">
+                        <span class="field-error" id="subjectError"></span>
+                    </div>
+                    <div class="field-wrapper">
+                        <label for="dateInput" class="field-label">Exam Date <span class="required">*</span></label>
+                        <input type="date" id="dateInput" required aria-required="true">
+                        <span class="field-error" id="dateError"></span>
+                    </div>
+                    <div class="field-wrapper">
+                        <label for="totalTasksInput" class="field-label">Total Tasks</label>
+                        <input type="number" id="totalTasksInput" placeholder="e.g. 20" min="1" max="500">
+                        <span class="field-error" id="tasksError"></span>
+                    </div>
+                    <button id="addBtn" class="btn-primary" type="button">Add Subject</button>
+                </div>
+                <div id="addFeedback" class="feedback"></div>
+            </div>
+        </section>
+
+        <!-- Subjects List with Progress -->
+        <section class="subjects-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>📋 Your Study Plan</h2>
+                    <div class="controls">
+                        <div class="field-wrapper">
+                            <label for="searchSubjects" class="field-label visually-hidden">Search subjects</label>
+                            <input type="text" id="searchSubjects" placeholder="Search subjects...">
+                        </div>
+                        <div class="field-wrapper">
+                            <label for="filterStatus" class="field-label">Filter by Status</label>
+                            <select id="filterStatus">
+                                <option value="all">All Subjects</option>
+                                <option value="ahead">Ahead of Schedule</option>
+                                <option value="on-track">On Track</option>
+                                <option value="behind">Behind Schedule</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <button id="clearAllBtn" class="btn-danger" type="button">Clear All</button>
+                    </div>
+                </div>
+                <ul id="subjectList" role="list">
+                    <li class="empty-state">No subjects added yet. Add your first exam subject to begin planning!</li>
+                </ul>
+                <div id="listFooter" class="list-footer"></div>
+            </div>
+        </section>
+
+        <!-- AI Study Planner Section -->
+        <section class="ai-section">
+            <div class="ai-card">
+                <div class="ai-header">
+                    <h2>🤖 AI Study Planner</h2>
+                    <button id="generatePlanBtn" class="btn-outline" type="button">Generate from Syllabus</button>
+                </div>
+                <div class="ai-body">
+                    <div class="field-wrapper">
+                        <label for="syllabusInput" class="field-label">Paste Your Syllabus</label>
+                        <textarea id="syllabusInput" rows="4" placeholder="Paste your syllabus topics here (one per line or comma-separated)..."></textarea>
+                        <span class="field-help">The AI will break it down into a day-by-day study plan based on your exam date.</span>
+                    </div>
+                    <div class="field-wrapper">
+                        <label for="planExamDate" class="field-label">Target Exam Date</label>
+                        <input type="date" id="planExamDate">
+                    </div>
+                    <div class="ai-result" id="aiResult" role="region" aria-live="polite"></div>
+                    <button id="applyPlanBtn" class="btn-primary" type="button" style="display:none;">Apply Generated Plan</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== EDIT MODAL ==================== -->
+    <dialog id="editModal" class="modal" aria-labelledby="editModalTitle" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="editModalTitle">✏️ Edit Subject</h2>
+                <button class="modal-close" aria-label="Close edit dialog">&times;</button>
+            </div>
+            <form id="editForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editId">
+                    
+                    <div class="field-wrapper">
+                        <label for="editSubject" class="field-label">Subject Name <span class="required">*</span></label>
+                        <input type="text" id="editSubject" placeholder="Subject name" maxlength="100" required aria-required="true">
+                        <span class="field-error" id="editSubjectError"></span>
+                    </div>
+                    
+                    <div class="field-wrapper">
+                        <label for="editExamDate" class="field-label">Exam Date <span class="required">*</span></label>
+                        <input type="date" id="editExamDate" required aria-required="true">
+                        <span class="field-error" id="editDateError"></span>
+                    </div>
+                    
+                    <div class="field-wrapper">
+                        <label for="editTotalTasks" class="field-label">Total Tasks</label>
+                        <input type="number" id="editTotalTasks" placeholder="Total study tasks" min="1" max="500">
+                        <span class="field-error" id="editTasksError"></span>
+                    </div>
+                    
+                    <div class="field-wrapper">
+                        <label for="editCompletedTasks" class="field-label">Completed Tasks</label>
+                        <input type="number" id="editCompletedTasks" placeholder="Tasks completed" min="0">
+                        <span class="field-error" id="editCompletedError"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline modal-cancel">Cancel</button>
+                    <button type="submit" class="btn-primary modal-save">Save Changes</button>
+                    <button type="button" class="btn-danger modal-delete">Delete Subject</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+    <dialog id="deleteConfirmModal" class="modal" aria-labelledby="deleteConfirmTitle" aria-modal="true">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2 id="deleteConfirmTitle">⚠️ Confirm Delete</h2>
+                <button class="modal-close" aria-label="Close delete confirmation">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteSubjectName"></strong>?</p>
+                <p class="delete-warning">This will remove the subject and all its study tasks. This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline delete-cancel">Cancel</button>
+                <button type="button" class="btn-danger delete-confirm" id="deleteConfirmBtn">Delete Permanently</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <p>&copy; 2026 <strong>Sourav Patra</strong> - Top 1% Developer</p>
+            <p>Built with ❤️ using Vibe Coding | Professional-grade features | Accessible for developers worldwide</p>
+            <div class="footer-links">
+                <a href="https://github.com/student-SouravPatra" target="_blank" rel="noopener">GitHub Profile</a>
+                <a href="https://github.com/student-SouravPatra/Exam-Study-Planner" target="_blank" rel="noopener">Source Code</a>
+                <a href="https://student-souravpatra.github.io/Exam-Study-Planner/" target="_blank" rel="noopener">Live Demo</a>
+                <a href="https://instagram.com/codingdil" target="_blank" rel="noopener">@codingdil</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
